@@ -1,0 +1,56 @@
+@model WebFormG1.Models.AccountDetailsModel
+@{
+    ViewBag.Title = "Account details";
+}
+
+<div class="form-card form-card-wide details-card">
+    <p class="eyebrow">ADMINISTRATION</p>
+    <h1>Account details</h1>
+    <p class="text-muted">Review the saved registration information for this account.</p>
+
+    <div class="details-grid">
+        <div class="detail-item">
+            <span class="detail-label">Username</span>
+            <strong>@Model.Username</strong>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Password</span>
+            <strong class="protected-account">Hidden for security</strong>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">First name</span>
+            <span>@(Model.FirstName ?? "Not provided")</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Middle name</span>
+            <span>@(Model.MiddleName ?? "Not provided")</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Last name</span>
+            <span>@(Model.LastName ?? "Not provided")</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Birthday</span>
+            <span>@(Model.Birthday.HasValue ? Model.Birthday.Value.ToString("MMMM d, yyyy") : "Not provided")</span>
+        </div>
+        <div class="detail-item detail-item-wide">
+            <span class="detail-label">Address</span>
+            <span>@(Model.Address ?? "Not provided")</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Barangay</span>
+            <span>@(Model.Barangay ?? "Not provided")</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Municipality / City</span>
+            <span>@(Model.Municipality ?? "Not provided")</span>
+        </div>
+    </div>
+
+    @if (!Model.HasRegistration)
+    {
+        <div class="alert alert-warning">This account has not completed the registration form.</div>
+    }
+
+    @Html.ActionLink("Back to dashboard", "Dashboard", "Home", null, new { @class = "btn btn-secondary" })
+</div>

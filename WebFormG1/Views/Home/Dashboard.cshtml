@@ -1,0 +1,78 @@
+@model WebFormG1.Models.DashboardModel
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<div class="welcome-card dashboard-card">
+    <p class="eyebrow">ACCOUNT DASHBOARD</p>
+    <h1>Welcome, @Model.Username!</h1>
+    <p class="lead">@(Model.IsAdmin ? "Manage the saved accounts from the administration section." : "Your account is ready. You can update your personal details or log out below.")</p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    <div class="dashboard-actions">
+        @if (!Model.IsAdmin)
+        {
+            @Html.ActionLink("Edit registration", "Register", "Home", null, new { @class = "btn btn-primary" })
+        }
+        @Html.ActionLink("Log out", "Logout", "Home", null, new { @class = "btn btn-danger ml-2" })
+    </div>
+</div>
+
+@if (Model.IsAdmin)
+{
+    <div class="admin-card">
+        <div class="admin-card-heading">
+            <div>
+                <p class="eyebrow">ADMINISTRATION</p>
+                <h2>Saved accounts</h2>
+            </div>
+            <span class="account-count">@Model.Accounts.Count() accounts</span>
+        </div>
+
+        @if (TempData["AdminMessage"] != null)
+        {
+            <div class="alert alert-info">@TempData["AdminMessage"]</div>
+        }
+
+        <div class="table-responsive">
+            <table class="table account-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <tr>
+                            <td><strong>@account.Username</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(account.FirstName) ? "Registration incomplete" : account.FirstName + " " + account.LastName)</td>
+                            <td>
+                                @Html.ActionLink("View details", "AccountDetails", "Home", new { id = account.LoginId }, new { @class = "btn btn-sm btn-outline-primary mr-1" })
+                                @if (account.Username.Equals("admin", System.StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <span class="protected-account">Protected</span>
+                                }
+                                else
+                                {
+                                    using (Html.BeginForm("DeleteAccount", "Home", FormMethod.Post, new { @class = "delete-form" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        @Html.Hidden("id", account.LoginId)
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this account?');">Delete</button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
